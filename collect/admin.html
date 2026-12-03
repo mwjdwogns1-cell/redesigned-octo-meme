@@ -1,15 +1,15 @@
-<!-- VMD 담당자 현황판 · Apps Script 파일명: admin -->
+<!-- 관리자 현황판 · Apps Script 파일명: admin -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <style>
-  :root{--navy:#0B1B4D;--blue:#1428A0;--blue2:#2B47D6;--bg:#EEF1F8;
-        --card:#fff;--line:#DFE5F2;--txt:#1A1D2E;--sub:#7A83A0;--ok:#1AA179;--no:#E0393E}
+  :root{--ink:#1E293B;--brand:#3730A3;--brand2:#4F46E5;--bg:#EEF0F7;
+        --card:#fff;--line:#DEE3EF;--txt:#1A1D2E;--sub:#78819B;--ok:#16A34A;--no:#DC2626}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--txt);font-size:14px;
     font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif}
-  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:16px 16px 18px}
+  header{background:linear-gradient(135deg,var(--ink),var(--brand));color:#fff;padding:16px 16px 18px}
   header h1{margin:0;font-size:16px;font-weight:700}
   .ctl{display:flex;gap:8px;align-items:center;margin-top:12px}
   select{flex:1;padding:10px;border:0;border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--txt)}
@@ -19,34 +19,33 @@
   .filters{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
   .filters button{flex:0 0 auto;padding:8px 14px;border:1px solid var(--line);background:#fff;
     border-radius:99px;font-size:13px;font-family:inherit;color:var(--sub);font-weight:600}
-  .filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .filters button.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
-  .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;
+  .u{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;
     border-left:4px solid var(--no)}
-  .st.ok{border-left-color:var(--ok)}
-  .st .n{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
-  .st .n em{font-style:normal;font-size:11px;color:var(--sub);font-weight:500}
-  .st .m{font-size:11.5px;color:var(--sub);margin:3px 0 9px}
+  .u.ok{border-left-color:var(--ok)}
+  .u .n{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .u .n em{font-style:normal;font-size:11px;color:var(--sub);font-weight:500;white-space:nowrap}
+  .u .m{font-size:11.5px;color:var(--sub);margin:3px 0 9px}
   .tags{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
-  .tag{font-size:10.5px;padding:3px 7px;border-radius:5px;background:#E8ECF9;color:var(--blue);font-weight:600}
-  .st .f{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);
+  .tag{font-size:10.5px;padding:3px 7px;border-radius:5px;background:#E9EBF9;color:var(--brand);font-weight:600}
+  .u .f{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);
     font-size:11.5px;color:var(--sub);display:flex;justify-content:space-between}
-  .st .f b{color:var(--blue2)}
+  .u .f b{color:var(--brand2)}
   .none{color:var(--no);font-size:12px;font-weight:600;padding:4px 0}
-  /* 상세 */
-  .sheet{position:fixed;inset:0;background:rgba(11,27,77,.55);display:none;z-index:50}
+  .sheet{position:fixed;inset:0;background:rgba(30,41,59,.55);display:none;z-index:50}
   .sheet.on{display:block}
   .panel{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:auto;
     background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 30px}
-  .panel h2{margin:0 0 2px;font-size:18px;color:var(--navy)}
+  .panel h2{margin:0 0 2px;font-size:18px;color:var(--ink)}
   .panel .sub{color:var(--sub);font-size:12.5px;margin-bottom:14px}
   .sub-card{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
   .sub-card .h{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:7px}
-  .note{background:#F7F9FE;border-radius:8px;padding:9px;font-size:13px;margin-top:9px;white-space:pre-wrap}
+  .note{background:#F7F8FD;border-radius:8px;padding:9px;font-size:13px;margin-top:9px;white-space:pre-wrap}
   .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
-  .gal a{display:block;padding-top:100%;position:relative;border-radius:7px;overflow:hidden;background:#E9EDF7}
+  .gal a{display:block;padding-top:100%;position:relative;border-radius:7px;overflow:hidden;background:#E8EBF5}
   .gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .close{width:100%;padding:14px;border:0;border-radius:11px;background:var(--blue);
+  .close{width:100%;padding:14px;border:0;border-radius:11px;background:var(--brand);
     color:#fff;font-weight:700;font-size:15px;font-family:inherit;margin-top:8px}
   .load{text-align:center;color:var(--sub);padding:40px;font-size:13px}
 </style>
@@ -54,7 +53,7 @@
 <body>
 
 <header>
-  <h1>VMD 제출 현황 · 대구경북 22점</h1>
+  <h1 id="ttl"><?= title ?> 현황</h1>
   <div class="ctl">
     <select id="wk" onchange="load()"></select>
     <div class="rate" id="rate">–</div>
@@ -62,13 +61,7 @@
 </header>
 
 <div class="wrap">
-  <div class="filters" id="filters">
-    <button class="on" data-f="all">전체</button>
-    <button data-f="none">미제출</button>
-    <button data-f="대구">대구</button>
-    <button data-f="경북">경북</button>
-    <button data-f="백화점">백화점</button>
-  </div>
+  <div class="filters" id="filters"></div>
   <div class="grid" id="grid"><div class="load">불러오는 중…</div></div>
 </div>
 
@@ -77,11 +70,11 @@
 </div>
 
 <script>
+var UNIT_LABEL = "<?= unitLabel ?>", GROUP_LABEL = "<?= groupLabel ?>";
 var BOARD = null, FILTER = 'all';
 
 google.script.run.withSuccessHandler(function(ws){
-  var s = document.getElementById('wk');
-  s.innerHTML = ws.map(function(w,i){
+  document.getElementById('wk').innerHTML = ws.map(function(w,i){
     return '<option value="'+w.key+'">'+w.label+(i===0?' (이번 주)':'')+'</option>';
   }).join('');
   load();
@@ -89,57 +82,70 @@ google.script.run.withSuccessHandler(function(ws){
 
 function load(){
   document.getElementById('grid').innerHTML = '<div class="load">불러오는 중…</div>';
-  google.script.run.withSuccessHandler(function(b){ BOARD = b; render(); })
-    .getBoard(document.getElementById('wk').value);
+  google.script.run.withSuccessHandler(function(b){
+    BOARD = b; buildFilters(); render();
+  }).getBoard(document.getElementById('wk').value);
 }
 
-document.getElementById('filters').onclick = function(e){
-  if (e.target.tagName !== 'BUTTON') return;
-  Array.prototype.forEach.call(this.children, function(b){ b.classList.remove('on'); });
-  e.target.classList.add('on');
-  FILTER = e.target.dataset.f;
-  render();
-};
+function buildFilters(){
+  var box = document.getElementById('filters');
+  if (box.dataset.built === '1') return;
+  var html = '<button class="on" data-f="all">전체</button>' +
+             '<button data-f="none">미제출</button>';
+  (BOARD.groups || []).forEach(function(g){
+    html += '<button data-f="g:'+g+'">'+g+'</button>';
+  });
+  box.innerHTML = html;
+  box.dataset.built = '1';
+  box.onclick = function(e){
+    if (e.target.tagName !== 'BUTTON') return;
+    Array.prototype.forEach.call(this.children, function(b){ b.classList.remove('on'); });
+    e.target.classList.add('on');
+    FILTER = e.target.dataset.f;
+    render();
+  };
+}
 
 function render(){
   if (!BOARD) return;
-  document.getElementById('rate').textContent =
-    BOARD.done + '/' + BOARD.total + '  ' + Math.round(BOARD.done / BOARD.total * 100) + '%';
+  document.getElementById('rate').textContent = BOARD.total
+    ? BOARD.done + '/' + BOARD.total + '  ' + Math.round(BOARD.done / BOARD.total * 100) + '%'
+    : '–';
 
-  var list = BOARD.stores.filter(function(s){
+  var list = BOARD.units.filter(function(s){
     if (FILTER === 'all')  return true;
     if (FILTER === 'none') return !s.submitted;
-    if (FILTER === '백화점') return s.type === '백화점';
-    return s.region === FILTER;
+    if (FILTER.indexOf('g:') === 0) return s.group === FILTER.slice(2);
+    return true;
   });
 
-  document.getElementById('grid').innerHTML = list.map(function(s, i){
+  document.getElementById('grid').innerHTML = list.map(function(s){
     var tags = Object.keys(s.items || {});
-    return '<div class="st ' + (s.submitted ? 'ok' : '') + '" onclick="detail(\'' + s.name + '\')">' +
-      '<div class="n">' + s.name + '<em>' + s.type + '</em></div>' +
-      '<div class="m">' + s.region + (s.manager ? ' · ' + s.manager : '') + '</div>' +
+    return '<div class="u ' + (s.submitted ? 'ok' : '') + '" onclick="detail(\'' +
+      String(s.name).replace(/'/g, "\\'") + '\')">' +
+      '<div class="n"><span>' + s.name + '</span><em>' + (s.type || '') + '</em></div>' +
+      '<div class="m">' + (s.group || '') + (s.manager ? ' · ' + s.manager : '') + '</div>' +
       (s.submitted
-        ? '<div class="tags">' + tags.map(function(t){ return '<span class="tag">' + t + '</span>'; }).join('') + '</div>' +
+        ? '<div class="tags">' + tags.map(function(t){ return '<span class="tag">'+t+'</span>'; }).join('') + '</div>' +
           '<div class="f"><span>📷 <b>' + s.photos + '</b>장</span><span>' + s.last + '</span></div>'
         : '<div class="none">미제출</div>') +
       '</div>';
-  }).join('') || '<div class="load">해당 지점이 없습니다.</div>';
+  }).join('') || '<div class="load">해당 ' + UNIT_LABEL + '가 없습니다.</div>';
 }
 
 function detail(name){
-  var s = BOARD.stores.filter(function(x){ return x.name === name; })[0];
+  var s = BOARD.units.filter(function(x){ return x.name === name; })[0];
   if (!s) return;
   var html = '<h2>' + s.name + '</h2>' +
-    '<div class="sub">' + s.region + ' · ' + s.type + (s.manager ? ' · ' + s.manager : '') +
-    ' · ' + BOARD.weekLabel + ' 주차</div>';
+    '<div class="sub">' + (s.group||'') + (s.type ? ' · ' + s.type : '') +
+    (s.manager ? ' · ' + s.manager : '') + ' · ' + BOARD.weekLabel + ' 주차</div>';
 
   if (!s.submitted) {
     html += '<div class="load">이번 주 제출 내역이 없습니다.</div>';
   } else {
     s.subs.forEach(function(sub, i){
       html += '<div class="sub-card">' +
-        '<div class="h"><span>' + sub.at + ' · ' + (sub.reporter || '') + '</span>' +
-        '<span>' + sub.status + '</span></div>' +
+        '<div class="h"><span>' + sub.at + ' · ' + (sub.reporter||'') + '</span><span>' + sub.status + '</span></div>' +
         '<div class="tags">' + sub.items.split(',').map(function(t){
           return '<span class="tag">' + t.trim() + '</span>'; }).join('') + '</div>' +
         (sub.note ? '<div class="note">' + sub.note + '</div>' : '') +
