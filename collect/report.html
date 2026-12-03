@@ -1,0 +1,133 @@
+<!-- 기간 보고서 다이얼로그 · Apps Script 파일명: report -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--ink:#1E293B;--brand:#3730A3;--brand2:#4F46E5;--line:#DEE3EF;--sub:#78819B}
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;font-size:14px;color:#1A1D2E;
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif}
+  h3{margin:0 0 10px;font-size:14px;color:var(--ink)}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .presets button{padding:8px 13px;border:1px solid var(--line);background:#fff;border-radius:99px;
+    font-size:13px;font-family:inherit;color:var(--sub);font-weight:600;cursor:pointer}
+  .presets button:hover{border-color:var(--brand2);color:var(--brand2)}
+  .range{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+  input[type=date]{flex:1;padding:9px;border:1.5px solid var(--line);border-radius:8px;
+    font-size:14px;font-family:inherit}
+  .go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--brand);color:#fff;
+    font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
+  .go:disabled{background:#B6BCD2;cursor:default}
+  .sum{display:none;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+  .sum div{flex:1 1 90px;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .sum div span{display:block;font-size:11px;color:var(--sub)}
+  .sum div b{font-size:17px;color:var(--brand)}
+  .out{display:none;margin-top:4px}
+  .out .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .out .row a{font-size:13px;color:var(--brand2)}
+  .out button{padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    font-size:13px;font-family:inherit;font-weight:600;cursor:pointer}
+  textarea{width:100%;height:230px;padding:11px;border:1.5px solid var(--line);border-radius:9px;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.55;
+    resize:vertical;white-space:pre}
+  .msg{margin-top:10px;font-size:13px;color:var(--sub)}
+  .err{color:#B91C1C}
+</style>
+</head>
+<body>
+
+<h3>기간 선택</h3>
+<div class="presets">
+  <button onclick="preset('thisWeek')">이번 주</button>
+  <button onclick="preset('lastWeek')">지난주</button>
+  <button onclick="preset('thisMonth')">이번 달</button>
+  <button onclick="preset('lastMonth')">지난달</button>
+  <button onclick="preset('last4w')">최근 4주</button>
+  <button onclick="preset('thisYear')">올해</button>
+</div>
+
+<div class="range">
+  <input type="date" id="from"><span style="color:var(--sub)">~</span><input type="date" id="to">
+</div>
+
+<button class="go" id="go" onclick="run()">보고서 만들기</button>
+
+<div class="sum" id="sum"></div>
+
+<div class="out" id="out">
+  <div class="row">
+    <button onclick="copyMd()">📋 마크다운 복사</button>
+    <a id="flink" href="#" target="_blank">드라이브에 저장된 .md 열기</a>
+  </div>
+  <textarea id="md" readonly></textarea>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<script>
+var UNIT_LABEL = "<?= unitLabel ?>";
+
+function p(n){ return (n<10?'0':'')+n; }
+function iso(d){ return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function setRange(a,b){ document.getElementById('from').value=iso(a); document.getElementById('to').value=iso(b); }
+function weekStart(d){ var t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  t.setDate(t.getDate()-((t.getDay()+6)%7)); return t; }
+
+function preset(k){
+  var now=new Date(), a, b;
+  if (k==='thisWeek'){ a=weekStart(now); b=new Date(a); b.setDate(b.getDate()+6); }
+  else if (k==='lastWeek'){ a=weekStart(now); a.setDate(a.getDate()-7); b=new Date(a); b.setDate(b.getDate()+6); }
+  else if (k==='thisMonth'){ a=new Date(now.getFullYear(),now.getMonth(),1); b=new Date(now.getFullYear(),now.getMonth()+1,0); }
+  else if (k==='lastMonth'){ a=new Date(now.getFullYear(),now.getMonth()-1,1); b=new Date(now.getFullYear(),now.getMonth(),0); }
+  else if (k==='last4w'){ b=new Date(now); a=new Date(now); a.setDate(a.getDate()-27); }
+  else { a=new Date(now.getFullYear(),0,1); b=new Date(now.getFullYear(),11,31); }
+  setRange(a,b);
+}
+preset('thisMonth');
+
+function run(){
+  var f=document.getElementById('from').value, t=document.getElementById('to').value;
+  if(!f||!t){ msg('기간을 입력해주세요.', true); return; }
+  var b=document.getElementById('go');
+  b.disabled=true; b.textContent='집계 중…';
+  msg('');
+  google.script.run
+    .withSuccessHandler(function(r){
+      b.disabled=false; b.textContent='보고서 만들기';
+      var s=r.summary;
+      document.getElementById('sum').style.display='flex';
+      document.getElementById('sum').innerHTML =
+        '<div><span>대상 '+UNIT_LABEL+'</span><b>'+s.units+'</b></div>'+
+        '<div><span>제출</span><b>'+s.submitted+' ('+s.rate+'%)</b></div>'+
+        '<div><span>미제출</span><b>'+s.missing+'</b></div>'+
+        '<div><span>제출건수</span><b>'+s.subs+'</b></div>'+
+        '<div><span>사진</span><b>'+s.photos+'</b></div>';
+      document.getElementById('out').style.display='block';
+      document.getElementById('md').value=r.markdown;
+      document.getElementById('flink').href=r.fileUrl;
+      msg('보고서 시트가 갱신되고 '+r.fileName+' 파일이 드라이브 [보고서] 폴더에 저장됐습니다.');
+    })
+    .withFailureHandler(function(e){
+      b.disabled=false; b.textContent='보고서 만들기';
+      msg(e.message||'보고서 생성에 실패했습니다.', true);
+    })
+    .buildReport(f,t);
+}
+
+function copyMd(){
+  var ta=document.getElementById('md');
+  ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0,999999);
+  try{ document.execCommand('copy'); msg('마크다운을 복사했습니다.'); }
+  catch(e){ msg('복사에 실패했습니다. 직접 선택해 복사해주세요.', true); }
+  ta.setAttribute('readonly','readonly');
+  window.getSelection().removeAllRanges();
+}
+
+function msg(m, isErr){
+  var el=document.getElementById('msg');
+  el.textContent=m||''; el.className='msg'+(isErr?' err':'');
+}
+</script>
+</body>
+</html>
