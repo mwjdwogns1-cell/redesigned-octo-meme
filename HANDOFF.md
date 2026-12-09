@@ -52,5 +52,18 @@
 - 파일 삭제, 외부 게시, 결제·민감 계정 연결은 반드시 사용자 승인 후에만 한다.
 - 하루 1시간. 15분 넘게 막히면 상위 모델 → "방법 2~3개 비교" → 그래도 안 되면 강의 질문 목록에 적고 다음으로.
 
+## 7. 집기 메이커(asset-maker) — 의자 AI 모델링 작업 (12/9 갱신)
+> 코드는 이 저장소가 아니라 비공개 저장소 `mwjdwogns1-cell/zipgi.product-3d-tools`의 `asset-maker/`에 있습니다. (store-planner는 12/4 이 저장소에서 삭제·이전)
+
+- 배포: Netlify 프로젝트 `zipgi-maker` → https://zipgi-maker.netlify.app (Git 연동 아님, **빌드 결과 업로드 방식**)
+- ✅ 복사본마다 위치가 누적돼 다리가 흩어지던 버그 수정 — `asset-maker/src/parts.ts:258` (원본은 두고 `proto.clone()`만 배치)
+- ✅ mocked chair e2e 테스트 + 커밋 — `157fdc6` "richer AI part modeling and self-review"
+  - 12/9 재실행: `npm ci` → `npm run test:e2e -w asset-maker` **32/32 통과** (의자 GLB 140KB, 다리 노드 5개)
+- ⬜ **phase A 배포**: 현재 운영본은 12/8 11:29 업로드(`c910c9d` 시점). `157fdc6`은 미배포
+  - 할 일: `asset-maker` 빌드 → `zipgi-maker`에 production 배포 → 사이트에서 의자 프리셋·AI 자기검수 토글 확인
+  - "phase A"의 범위(전체 배포인지 일부 기능만인지)는 저장소에 기록 없음 — 사용자 확인 필요
+- 주의: 운영 배포 전 사용자 승인. Gemini 키는 사용자 기기 설정에만 있고 저장소·채팅에 넣지 않음
+
 ## 6. 진행 기록
 - 11/22: Day 1 완료 — 메르봇 PC 설치, 텔레그램 요약 수신 확인
+- 12/9: 세션 인수인계 — 집기 메이커 의자 작업 상태 정리(테스트 32/32 재확인, phase A 배포 대기)
