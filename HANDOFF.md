@@ -59,11 +59,11 @@
 - ✅ 복사본마다 위치가 누적돼 다리가 흩어지던 버그 수정 — `asset-maker/src/parts.ts:258` (원본은 두고 `proto.clone()`만 배치)
 - ✅ mocked chair e2e 테스트 + 커밋 — `157fdc6` "richer AI part modeling and self-review"
   - 12/9 재실행: `npm ci` → `npm run test:e2e -w asset-maker` **32/32 통과** (의자 GLB 140KB, 다리 노드 5개)
-- ⬜ **phase A 배포**: 현재 운영본은 12/8 11:29 업로드(`c910c9d` 시점). `157fdc6`은 미배포
-  - 할 일: `asset-maker` 빌드 → `zipgi-maker`에 production 배포 → 사이트에서 의자 프리셋·AI 자기검수 토글 확인
-  - "phase A"의 범위(전체 배포인지 일부 기능만인지)는 저장소에 기록 없음 — 사용자 확인 필요
+- ✅ **phase A 배포** (12/9 08:40 UTC): `157fdc6` 빌드 → `zipgi-maker` production, deploy `6b1913f80257912d193e65c1` ready
+  - 이전 운영본: deploy `6b17ea3174d6124a655c5765`(12/8 11:29, `c910c9d` 시점) — 문제 시 Netlify에서 이 배포로 Publish하면 롤백
+  - ⬜ 남은 일: 휴대폰에서 사이트 열어 사무용 의자 프리셋·AI 자기검수 토글 실사용 확인(클라우드 세션에선 사이트 접속 차단돼 미확인)
 - 주의: 운영 배포 전 사용자 승인. Gemini 키는 사용자 기기 설정에만 있고 저장소·채팅에 넣지 않음
 
 ## 6. 진행 기록
 - 11/22: Day 1 완료 — 메르봇 PC 설치, 텔레그램 요약 수신 확인
-- 12/9: 세션 인수인계 — 집기 메이커 의자 작업 상태 정리(테스트 32/32 재확인, phase A 배포 대기)
+- 12/9: 세션 인수인계 — 집기 메이커 의자 작업 상태 정리(테스트 32/32 재확인, phase A 운영 배포 완료)
